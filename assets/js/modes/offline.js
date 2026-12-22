@@ -1,12 +1,10 @@
-import { snapshotScores, finishLeaderboard } from '../core/utils.js';
+import { snapshotScores, finishLeaderboard } from '../core/boardutils.js';
 import {
   ROWS, COLS, createEmptyBoard, getAvailableRow, checkWin, isBoardFull,
   getWinningCells, initBoardElement, pulseWinningCells, clearWinningPulse,
   animateFallingDisc, animateRestart
 } from '../components/board.js';
 import { startConfetti, stopConfetti } from '../components/confetti.js';
-
-const PLAYER_COLORS = { 1: 'Red', 2: 'Yellow' };
 
 let boardState = createEmptyBoard();
 let currentPlayer = 1;
@@ -60,7 +58,7 @@ export function startOfflineGame() {
   }
 
   restartBtn.style.display = 'inline-flex';
-  setInfo(`Player 1's turn (${PLAYER_COLORS[1]})`);
+  setInfo("Player 1's turn");
   setSubInfo('');
   renderLeaderboard();
 }
@@ -96,7 +94,7 @@ export async function handleOfflineMove(col) {
     gameActive = false;
   } else {
     currentPlayer = currentPlayer === 1 ? 2 : 1;
-    setInfo(`Player ${currentPlayer}'s turn (${PLAYER_COLORS[currentPlayer]})`);
+    setInfo(`Player ${currentPlayer}'s turn`);
     setSubInfo('');
   }
 
@@ -117,7 +115,7 @@ export async function restartOfflineGame() {
   stopConfetti();
   initBoardElement(boardEl, false);
   boardEl.style.opacity = '1';
-  setInfo(`Player 1's turn (${PLAYER_COLORS[1]})`);
+  setInfo("Player 1's turn");
   setSubInfo('');
   renderLeaderboard();
 

@@ -1,0 +1,375 @@
+.play-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 72px 14px 28px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  touch-action: pan-y;
+  text-align: center;
+}
+
+.play-page > :not(.stage-canvas):not(.hud):not(.overlay) {
+  position: relative;
+  z-index: 1;
+}
+
+.play-page > .stage-canvas {
+  position: fixed;
+  z-index: 0;
+}
+
+.play-page h1 {
+  font-size: clamp(1.8rem, 8vmin, 2.6rem);
+  color: var(--sky-text);
+  transition: color 0.6s ease;
+}
+
+.play-page .menu-label {
+  color: var(--sky-meta);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.button-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.button-container > .button,
+.button-container > .secondary-button {
+  animation: fadeInUp 0.5s cubic-bezier(0.33, 1, 0.68, 1) backwards;
+}
+
+.button-container > :nth-child(1) { animation-delay: 0.08s; }
+.button-container > :nth-child(2) { animation-delay: 0.14s; }
+.button-container > :nth-child(3) { animation-delay: 0.2s; }
+.button-container > :nth-child(4) { animation-delay: 0.26s; }
+.button-container > :nth-child(5) { animation-delay: 0.32s; }
+
+.button-container .button svg {
+  flex-shrink: 0;
+}
+
+.mode-note {
+  max-width: 320px;
+  color: var(--sky-meta);
+  font-size: 0.82rem;
+  font-weight: 500;
+  transition: color 0.6s ease;
+}
+
+.room-code-display-wrap,
+.join-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.join-section {
+  gap: 4px;
+}
+
+.game-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin-block: auto;
+}
+
+.leaderboard {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 380px;
+  margin-bottom: 14px;
+  padding: 10px 20px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--card-bg);
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.leaderboard.lb-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.lb-row {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 0;
+}
+
+.lb-row-draws {
+  opacity: 0.7;
+}
+
+.lb-divider {
+  flex-shrink: 0;
+  width: 1px;
+  height: 36px;
+  margin: 0 8px;
+  background: var(--border);
+}
+
+.lb-dot {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.lb-dot-player { background: var(--piece-1); }
+.lb-dot-player2,
+.lb-dot-bot { background: var(--piece-2); }
+
+.lb-name {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--meta-text);
+  white-space: nowrap;
+}
+
+.lb-diff {
+  font-size: 0.7rem;
+  font-weight: 500;
+  opacity: 0.7;
+}
+
+.lb-score {
+  display: inline-block;
+  font-size: 1.4rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.lb-score.bump {
+  animation: scoreBump 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.board {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  grid-template-columns: repeat(7, 1fr);
+  grid-template-rows: repeat(6, 1fr);
+  gap: 5px;
+  width: min(88vw, 62vh, 520px);
+  aspect-ratio: 7 / 6;
+  margin: 0 auto;
+  padding: 7px;
+  border: 1px solid var(--border);
+  border-radius: var(--shape-large);
+  background: var(--board-frame, var(--board-bg));
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.12);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: opacity 0.4s ease, background 0.3s ease;
+}
+
+.board.shake {
+  animation: boardShake 0.6s ease-in-out;
+}
+
+.cell {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--board-cell, var(--cell-bg));
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.14);
+  transition: background 0.15s ease, filter 0.15s ease;
+}
+
+.cell:hover {
+  filter: brightness(0.93);
+}
+
+.cell.cursor {
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.14), inset 0 0 0 3px var(--accent-strong);
+}
+
+.cell::before {
+  content: "";
+  position: absolute;
+  inset: 6%;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.cell[data-player="1"]::before,
+.falling-disc.red {
+  --piece: var(--piece-1);
+}
+
+.cell[data-player="2"]::before,
+.falling-disc.yellow {
+  --piece: var(--piece-2);
+}
+
+.cell[data-player]::before {
+  opacity: 1;
+}
+
+.cell[data-player]::before,
+.falling-disc {
+  background: radial-gradient(circle at 32% 32%, color-mix(in srgb, var(--piece) 80%, white) 0, var(--piece) 55%, color-mix(in srgb, var(--piece) 80%, black));
+  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.35), 0 3px 6px rgba(0, 0, 0, 0.18);
+}
+
+[data-finish="flat"] .cell[data-player]::before,
+[data-finish="flat"] .falling-disc {
+  background: var(--piece);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.16);
+}
+
+[data-finish="ring"] .cell[data-player]::before,
+[data-finish="ring"] .falling-disc {
+  background:
+    radial-gradient(circle, transparent 56%, rgba(0, 0, 0, 0.28) 58% 66%, transparent 68%),
+    radial-gradient(circle at 32% 32%, color-mix(in srgb, var(--piece) 80%, white) 0, var(--piece) 55%, color-mix(in srgb, var(--piece) 80%, black));
+}
+
+[data-finish="dimple"] .cell[data-player]::before,
+[data-finish="dimple"] .falling-disc {
+  background:
+    radial-gradient(circle, rgba(0, 0, 0, 0.24) 0 32%, transparent 35%),
+    radial-gradient(circle at 32% 32%, color-mix(in srgb, var(--piece) 80%, white) 0, var(--piece) 55%, color-mix(in srgb, var(--piece) 80%, black));
+}
+
+[data-finish="stripe"] .cell[data-player]::before,
+[data-finish="stripe"] .falling-disc {
+  background:
+    linear-gradient(135deg, transparent 34%, rgba(255, 255, 255, 0.32) 34% 66%, transparent 66%),
+    radial-gradient(circle at 32% 32%, color-mix(in srgb, var(--piece) 80%, white) 0, var(--piece) 55%, color-mix(in srgb, var(--piece) 80%, black));
+}
+
+[data-finish="gem"] .cell[data-player]::before,
+[data-finish="gem"] .falling-disc {
+  background:
+    repeating-conic-gradient(rgba(255, 255, 255, 0.3) 0 3deg, transparent 3deg 60deg),
+    radial-gradient(circle at 32% 32%, color-mix(in srgb, var(--piece) 60%, white) 0, var(--piece) 60%, color-mix(in srgb, var(--piece) 80%, black));
+}
+
+[data-finish="glass"] .cell[data-player]::before,
+[data-finish="glass"] .falling-disc {
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.65), transparent 50%),
+    color-mix(in srgb, var(--piece) 66%, transparent);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.45);
+}
+
+[data-finish="outline"] .cell[data-player]::before,
+[data-finish="outline"] .falling-disc {
+  background: color-mix(in srgb, var(--piece) 20%, transparent);
+  box-shadow: inset 0 0 0 max(3px, 0.4vmin) var(--piece);
+}
+
+.cell.winning {
+  animation: pulseWin 1s infinite alternate ease-in-out;
+}
+
+.falling-disc {
+  position: absolute;
+  z-index: 1000;
+  border-radius: 50%;
+  pointer-events: none;
+  will-change: top;
+}
+
+.info {
+  min-height: 1.6em;
+  margin: 14px 0 4px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--sky-text);
+  transition: color 0.6s ease;
+}
+
+.sub-info {
+  max-height: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--sky-meta);
+  opacity: 0;
+  transition: max-height 0.3s ease, opacity 0.25s ease, margin 0.3s ease, color 0.6s ease;
+}
+
+.sub-info.has-text {
+  max-height: 3em;
+  margin: 2px 0 4px;
+  opacity: 1;
+}
+
+.gamebutton-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.award {
+  min-height: 1.4em;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--sky-meta);
+  font-variant-numeric: tabular-nums;
+  transition: color 0.6s ease;
+}
+
+.award .coin-dot {
+  display: inline-block;
+  margin-right: 5px;
+  vertical-align: -1px;
+}
+
+#confetti-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  display: none;
+  pointer-events: none;
+  z-index: 10001;
+}
+
+@keyframes boardShake {
+  0%, 100% { transform: translateX(0) rotate(0deg); }
+  20%, 60% { transform: translateX(-12px) rotate(-4deg); }
+  40%, 80% { transform: translateX(12px) rotate(4deg); }
+}
+
+@keyframes pulseWin {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 12px 4px var(--winning-glow);
+  }
+  100% {
+    transform: scale(1.06);
+    box-shadow: 0 0 24px 10px var(--winning-glow);
+  }
+}

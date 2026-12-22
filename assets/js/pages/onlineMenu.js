@@ -1,24 +1,11 @@
-import { applySystemTheme } from '../core/theme.js';
-import { initPageFadeIn, navigateTo } from '../core/transition.js';
-import { initBackButton } from '../components/backButton.js';
-import { initModal } from '../components/modal.js';
-import { waitForAuth } from '../core/firebase.js';
-import { mountVersion } from '../components/version.js';
-
-function addTouchHover(selector) {
-  document.querySelectorAll(selector).forEach(el => {
-    el.addEventListener('touchstart', () => el.classList.add('hover'), { passive: true });
-    const rem = () => el.classList.remove('hover');
-    el.addEventListener('touchend', rem, { passive: true });
-    el.addEventListener('touchcancel', rem, { passive: true });
-    el.addEventListener('touchmove', rem, { passive: true });
-  });
-}
+import { initPlayPage } from '../components/playpage.js';
+import { bindBack } from '../components/nav.js';
+import { navigateTo } from '../core/transition.js';
+import { initModal } from '../components/dialog.js';
+import { waitForAuth } from '../core/rooms.js';
 
 document.addEventListener('DOMContentLoaded', () => {
-  applySystemTheme();
-  mountVersion(document.querySelector('.page'));
-  initPageFadeIn();
+  initPlayPage();
 
   const { isInAppBrowser, showModal } = initModal();
   let modalShown = false;
@@ -36,7 +23,5 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.getElementById('create-btn').addEventListener('click', e => handleOnlineNav(e, 'create-game/'));
   document.getElementById('join-btn').addEventListener('click', e => handleOnlineNav(e, 'join-game/'));
-  initBackButton({ target: '../' });
-
-  addTouchHover('.button');
+  bindBack('../play/');
 });

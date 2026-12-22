@@ -1,32 +1,20 @@
-import { applySystemTheme } from '../core/theme.js';
-import { initPageFadeIn } from '../core/transition.js';
-import { initBackButton } from '../components/backButton.js';
-import { initConfetti, resizeConfetti } from '../components/confetti.js';
-import { stopConfetti } from '../components/confetti.js';
-import {
-  initBotRefs, setBotDifficulty, startBotGame, handleBotMove,
-  restartBotGame, resetBotLeaderboard, clearBotBoard
-} from '../modes/bot.js';
-import { mountVersion } from '../components/version.js';
-
-function addTouchHover(selector) {
-  document.querySelectorAll(selector).forEach(el => {
-    el.addEventListener('touchstart', () => el.classList.add('hover'), { passive: true });
-    const rem = () => el.classList.remove('hover');
-    el.addEventListener('touchend', rem, { passive: true });
-    el.addEventListener('touchcancel', rem, { passive: true });
-    el.addEventListener('touchmove', rem, { passive: true });
-  });
-}
+import { initPlayPage } from '../components/playpage.js';
+import { bindBack } from '../components/nav.js';
+import { initConfetti, resizeConfetti, stopConfetti } from '../components/confetti.js';
+import { initBotRefs, setBotDifficulty, startBotGame, handleBotMove, restartBotGame, resetBotLeaderboard, clearBotBoard, setHooks } from '../modes/bot.js';
+import { mountCursor } from '../components/cursor.js';
+import { ROWS, COLS } from '../components/board.js';
+import { profile } from '../core/profile.js';
+import { LEVELS } from '../game/rules.js';
+import { recordHooks } from '../components/record.js';
 
 document.addEventListener('DOMContentLoaded', () => {
-  applySystemTheme();
-  mountVersion(document.querySelector('.page'));
-  initPageFadeIn();
+  initPlayPage();
   initConfetti();
 
   const params = new URLSearchParams(location.search);
-  const difficulty = params.get('difficulty') || 'medium';
+  const requested = params.get('difficulty');
+  const difficulty = LEVELS.includes(requested) ? requested : 'medium';
 
   const boardEl = document.getElementById('board');
 
@@ -35,20 +23,18 @@ document.addEventListener('DOMContentLoaded', () => {
     infoEl: document.getElementById('info'),
     subInfoEl: document.getElementById('sub-info'),
     restartBtn: document.getElementById('restart-btn'),
-    leaderboardEl: document.getElementById('leaderboard'),
+    leaderboardEl: document.getElementById('leaderboard')
   });
 
+  setHooks(recordHooks(document.getElementById('award')));
   setBotDifficulty(difficulty);
   resetBotLeaderboard();
   boardEl.style.display = 'grid';
   startBotGame();
 
-  initBackButton({
-    target: '../../',
-    onBack: () => {
-      stopConfetti();
-      clearBotBoard();
-    },
+  bindBack('../../play/', () => {
+    stopConfetti();
+    clearBotBoard();
   });
 
   document.getElementById('restart-btn').addEventListener('click', () => restartBotGame());
@@ -59,6 +45,15 @@ document.addEventListener('DOMContentLoaded', () => {
     handleBotMove(Number(cell.dataset.col));
   });
 
+  mountCursor({
+    boardEl,
+    rows: ROWS,
+    cols: COLS,
+    mode: 'column',
+    start: [0, 3],
+    onSelect: (row, col) => handleBotMove(col)
+  });
+
   window.addEventListener('resize', resizeConfetti);
-  addTouchHover('.secondary-button');
+  profile.subscribe(() => {});
 });

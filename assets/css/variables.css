@@ -1,56 +1,103 @@
 :root {
-  --bg: #f9f9f9;
-  --secondary-bg: #f3f3f3;
+  color-scheme: light dark;
+  --bg: #f2f8ff;
+  --secondary-bg: #dbeafe;
   --card-bg: #ffffff;
-  --text: #111111;
-  --meta-text: rgba(17, 17, 17, 0.55);
-  --border: #e0e0e0;
-  --header-color: #111111;
-  --button-bg: #000000;
-  --button-bg-hover: #444444;
-  --accent-fill: var(--button-bg);
-  --on-accent: var(--button-text);
-  --shadow-soft: 0 10px 30px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.08);
+  --text: #0b1f3a;
+  --meta-text: rgba(11, 31, 58, 0.7);
+  --border: #bfdbfe;
+  --header-color: #0b1f3a;
+  --accent: #1a8cff;
+  --accent-strong: #0b5fcc;
+  --accent-fill: #0b5fcc;
+  --on-accent: #ffffff;
+  --focus-ring: #0b5fcc;
+  --accent-soft: #60a5fa;
+  --button-bg: #0b5fcc;
+  --button-bg-hover: #0a4fa8;
   --button-text: #ffffff;
-  --button-secondary-bg: #efefef;
-  --button-secondary-bg-hover: #e2e2e2;
-  --button-secondary-text: #000000;
+  --button-secondary-bg: #dbeafe;
+  --button-secondary-bg-hover: #bfdbfe;
+  --button-secondary-text: #0b1f3a;
+  --overlay-bg: rgba(242, 248, 255, 0.8);
+  --modal-bg: #ffffff;
+  --modal-text: #0b1f3a;
+  --shadow-soft: 0 10px 30px rgba(26, 140, 255, 0.22), 0 2px 8px rgba(11, 31, 58, 0.08);
+  --shape-large: 22px;
+  --font-family: ProductSansRegular, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --ground-text: rgba(219, 234, 254, 0.62);
   --board-bg: #ffffff;
   --cell-bg: #dce8f0;
-  --cell-hover-bg: #b8d4e3;
-  --player1-color: #f55a5a;
-  --player2-color: #f1c40f;
   --winning-glow: #f1c40f;
-  --input-bg: #ffffff;
-  --overlay-bg: rgba(200, 200, 200, 0.75);
-  --modal-bg: #ffffff;
-  --modal-text: #000000;
-  --shape-large: 24px;
-  --font-family: ProductSansRegular, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --cell-size: 36px;
+  --piece-1: #f55a5a;
+  --piece-2: #f1c40f;
+  --runner: #cbd5e1;
+  --runner-dark: #64748b;
+  --visor: #38bdf8;
+  --scarf: #f97316;
+  --hazard: #22d3ee;
+  --hazard-dark: #0e7490;
+  --hazard-light: #cffafe;
+  --coin: #fbbf24;
+  --coin-dark: #d97706;
+  --sky-text: var(--text);
+  --sky-meta: var(--meta-text);
+  --rank-1: #a15c07;
+  --rank-2: #536274;
+  --rank-3: #9a3412;
+  --tag-event: #a85a0b;
+  --tag-fix: #2b7a52;
+  --tag-news: #2f63b8;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #101010;
-    --secondary-bg: #1e1e1e;
-    --card-bg: #1a1a1a;
-    --text: #eaeaea;
-    --meta-text: rgba(234, 234, 234, 0.5);
-    --border: #333333;
-    --header-color: #eaeaea;
-    --button-bg: #ffffff;
-    --button-bg-hover: #bbbbbb;
-    --button-text: #000000;
-    --button-secondary-bg: #2a2a2a;
-    --button-secondary-bg-hover: #333333;
-    --button-secondary-text: #ffffff;
+    --bg: #071526;
+    --secondary-bg: #0c2038;
+    --card-bg: #10294a;
+    --text: #dbeafe;
+    --meta-text: rgba(219, 234, 254, 0.55);
+    --border: #1e3a6b;
+    --header-color: #dbeafe;
+    --accent: #93c5fd;
+    --accent-strong: #60a5fa;
+    --accent-soft: #bfdbfe;
+    --accent-fill: #60a5fa;
+    --on-accent: #071526;
+    --focus-ring: #bfdbfe;
+    --rank-1: #fbbf24;
+    --rank-2: #a9b6c6;
+    --rank-3: #e08a4a;
+    --tag-event: #e8a35a;
+    --tag-fix: #5fc08f;
+    --tag-news: #7fa8ea;
+    --button-bg: #60a5fa;
+    --button-bg-hover: #93c5fd;
+    --button-text: #071526;
+    --button-secondary-bg: #12305a;
+    --button-secondary-bg-hover: #1e3a6b;
+    --button-secondary-text: #dbeafe;
+    --overlay-bg: rgba(7, 21, 38, 0.82);
+    --modal-bg: #10294a;
+    --modal-text: #dbeafe;
+    --shadow-soft: 0 10px 30px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.3);
     --board-bg: #1a1a1a;
     --cell-bg: #3c3c3c;
-    --cell-hover-bg: #4a4a4a;
-    --input-bg: #1a1a1a;
-    --overlay-bg: rgba(0, 0, 0, 0.8);
-    --modal-bg: #111111;
-    --modal-text: #ffffff;
+    --runner: #e2e8f0;
+    --runner-dark: #64748b;
+    --visor: #38bdf8;
+    --hazard: #22d3ee;
+    --hazard-dark: #0e7490;
+    --hazard-light: #cffafe;
   }
+}
+
+[data-sky="dark"] {
+  --sky-text: #dbeafe;
+  --sky-meta: rgba(219, 234, 254, 0.7);
+}
+
+[data-sky="light"] {
+  --sky-text: #1e3a6b;
+  --sky-meta: rgba(30, 58, 107, 0.7);
 }

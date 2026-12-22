@@ -1,4 +1,4 @@
-import { snapshotScores, finishLeaderboard } from '../core/utils.js';
+import { snapshotScores, finishLeaderboard } from '../core/boardutils.js';
 import {
   ROWS, COLS, createEmptyBoard, getAvailableRow, getWinningCells, isBoardFull,
   initBoardElement, pulseWinningCells, clearWinningPulse,
@@ -17,6 +17,14 @@ let firstInit = true;
 let difficulty = 'medium';
 
 export const leaderboard = { player: 0, bot: 0, draws: 0 };
+let hooks = {};
+
+export function setHooks(next) {
+  hooks = next;
+}
+
+const countPlies = () => boardState.flat().filter(Boolean).length;
+
 
 export function initBotRefs(els) {
   boardEl = els.boardEl;
@@ -46,6 +54,7 @@ export function startBotGame() {
   currentPlayer = 1;
   gameActive = true;
   isAnimating = false;
+  if (hooks.onStart) hooks.onStart();
 
   clearWinningPulse(boardEl);
   stopConfetti();
@@ -63,7 +72,7 @@ export function startBotGame() {
   }
 
   restartBtn.style.display = 'inline-flex';
-  setInfo("Your turn (Red)");
+  setInfo('Your turn');
   setSubInfo('');
   renderLeaderboard();
 }
@@ -82,6 +91,7 @@ export async function handleBotMove(col) {
   if (result) {
     pulseWinningCells(boardEl, result.cells);
     leaderboard.player++;
+    end('win');
     renderLeaderboard();
     setInfo("You win! 🎉");
     setSubInfo('Press Restart to play again.');
@@ -92,6 +102,7 @@ export async function handleBotMove(col) {
   }
   if (isBoardFull(boardState)) {
     leaderboard.draws++;
+    end('draw');
     renderLeaderboard();
     setInfo("It's a draw!");
     setSubInfo('Press Restart to play again.');
@@ -123,6 +134,7 @@ async function doBotMove() {
   if (result) {
     pulseWinningCells(boardEl, result.cells);
     leaderboard.bot++;
+    end('loss');
     renderLeaderboard();
     setInfo("Bot wins! 🤖");
     setSubInfo('Press Restart to play again.');
@@ -132,6 +144,7 @@ async function doBotMove() {
   }
   if (isBoardFull(boardState)) {
     leaderboard.draws++;
+    end('draw');
     renderLeaderboard();
     setInfo("It's a draw!");
     setSubInfo('Press Restart to play again.');
@@ -142,9 +155,13 @@ async function doBotMove() {
   }
 
   currentPlayer = 1;
-  setInfo("Your turn (Red)");
+  setInfo('Your turn');
   setSubInfo('');
   isAnimating = false;
+}
+
+function end(result) {
+  if (hooks.onEnd) hooks.onEnd({ mode: 'bot', level: difficulty, result, plies: countPlies() });
 }
 
 export async function restartBotGame() {
@@ -157,12 +174,13 @@ export async function restartBotGame() {
   currentPlayer = 1;
   gameActive = true;
   isAnimating = false;
+  if (hooks.onStart) hooks.onStart();
 
   clearWinningPulse(boardEl);
   stopConfetti();
   initBoardElement(boardEl, false);
   boardEl.style.opacity = '1';
-  setInfo("Your turn (Red)");
+  setInfo('Your turn');
   setSubInfo('');
   renderLeaderboard();
 

@@ -1,30 +1,15 @@
-import { applySystemTheme } from '../core/theme.js';
-import { initPageFadeIn, navigateTo } from '../core/transition.js';
-import { initBackButton } from '../components/backButton.js';
-import { initConfetti, resizeConfetti } from '../components/confetti.js';
-import { stopConfetti } from '../components/confetti.js';
-import {
-  initOnlineRefs, loadGameSession, clearGameSession,
-  startOnlineGame, handleOnlineMove, requestOnlineRestart,
-  leaveOnlineGame, clearOnlineBoard
-} from '../modes/online.js';
-import { waitForAuth } from '../core/firebase.js';
-import { mountVersion } from '../components/version.js';
-
-function addTouchHover(selector) {
-  document.querySelectorAll(selector).forEach(el => {
-    el.addEventListener('touchstart', () => el.classList.add('hover'), { passive: true });
-    const rem = () => el.classList.remove('hover');
-    el.addEventListener('touchend', rem, { passive: true });
-    el.addEventListener('touchcancel', rem, { passive: true });
-    el.addEventListener('touchmove', rem, { passive: true });
-  });
-}
+import { initPlayPage } from '../components/playpage.js';
+import { bindBack } from '../components/nav.js';
+import { navigateTo } from '../core/transition.js';
+import { initConfetti, resizeConfetti, stopConfetti } from '../components/confetti.js';
+import { initOnlineRefs, loadGameSession, clearGameSession, startOnlineGame, handleOnlineMove, requestOnlineRestart, leaveOnlineGame, clearOnlineBoard, setHooks } from '../modes/online.js';
+import { waitForAuth } from '../core/rooms.js';
+import { mountCursor } from '../components/cursor.js';
+import { ROWS, COLS } from '../components/board.js';
+import { recordHooks } from '../components/record.js';
 
 document.addEventListener('DOMContentLoaded', async () => {
-  applySystemTheme();
-  mountVersion(document.querySelector('.page'));
-  initPageFadeIn();
+  initPlayPage();
   initConfetti();
 
   const boardEl = document.getElementById('board');
@@ -35,37 +20,33 @@ document.addEventListener('DOMContentLoaded', async () => {
     subInfoEl: document.getElementById('sub-info'),
     restartBtn: document.getElementById('restart-btn'),
     statusEl: null,
-    leaderboardEl: document.getElementById('leaderboard'),
+    leaderboardEl: document.getElementById('leaderboard')
+  });
+
+  bindBack('../../play/', async () => {
+    await leaveOnlineGame();
+    stopConfetti();
+    clearOnlineBoard();
   });
 
   try {
     await waitForAuth();
   } catch (err) {
     console.error('Auth failed:', err);
-    navigateTo('../../');
+    navigateTo('../../play/');
     return;
   }
 
-  const sessionLoaded = loadGameSession();
-
-  if (!sessionLoaded) {
-    navigateTo('../../');
+  if (!loadGameSession()) {
+    navigateTo('../../play/');
     return;
   }
 
   clearGameSession();
 
+  setHooks(recordHooks(document.getElementById('award')));
   boardEl.style.display = 'grid';
   startOnlineGame();
-
-  initBackButton({
-    target: '../../',
-    onBack: async () => {
-      await leaveOnlineGame();
-      stopConfetti();
-      clearOnlineBoard();
-    },
-  });
 
   document.getElementById('restart-btn').addEventListener('click', () => requestOnlineRestart());
 
@@ -75,6 +56,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     handleOnlineMove(Number(cell.dataset.col));
   });
 
+  mountCursor({
+    boardEl,
+    rows: ROWS,
+    cols: COLS,
+    mode: 'column',
+    start: [0, 3],
+    onSelect: (row, col) => handleOnlineMove(col)
+  });
+
   window.addEventListener('resize', resizeConfetti);
-  addTouchHover('.secondary-button');
 });

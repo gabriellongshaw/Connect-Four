@@ -1,27 +1,13 @@
-import { applySystemTheme } from '../core/theme.js';
-import { initPageFadeIn } from '../core/transition.js';
-import { initBackButton } from '../components/backButton.js';
+import { initPlayPage } from '../components/playpage.js';
+import { bindBack } from '../components/nav.js';
 import { initConfetti, resizeConfetti } from '../components/confetti.js';
-import {
-  initOfflineRefs, startOfflineGame, handleOfflineMove,
-  restartOfflineGame, clearOfflineBoard
-} from '../modes/offline.js';
-import { mountVersion } from '../components/version.js';
-
-function addTouchHover(selector) {
-  document.querySelectorAll(selector).forEach(el => {
-    el.addEventListener('touchstart', () => el.classList.add('hover'), { passive: true });
-    const rem = () => el.classList.remove('hover');
-    el.addEventListener('touchend', rem, { passive: true });
-    el.addEventListener('touchcancel', rem, { passive: true });
-    el.addEventListener('touchmove', rem, { passive: true });
-  });
-}
+import { initOfflineRefs, startOfflineGame, handleOfflineMove, restartOfflineGame, clearOfflineBoard } from '../modes/offline.js';
+import { mountCursor } from '../components/cursor.js';
+import { ROWS, COLS } from '../components/board.js';
+import { audio } from '../core/audio.js';
 
 document.addEventListener('DOMContentLoaded', () => {
-  applySystemTheme();
-  mountVersion(document.querySelector('.page'));
-  initPageFadeIn();
+  initPlayPage();
   initConfetti();
 
   const boardEl = document.getElementById('board');
@@ -31,16 +17,13 @@ document.addEventListener('DOMContentLoaded', () => {
     infoEl: document.getElementById('info'),
     subInfoEl: document.getElementById('sub-info'),
     restartBtn: document.getElementById('restart-btn'),
-    leaderboardEl: document.getElementById('leaderboard'),
+    leaderboardEl: document.getElementById('leaderboard')
   });
 
   boardEl.style.display = 'grid';
   startOfflineGame();
 
-  initBackButton({
-    target: '../',
-    onBack: () => clearOfflineBoard(),
-  });
+  bindBack('../play/', () => clearOfflineBoard());
 
   document.getElementById('restart-btn').addEventListener('click', () => restartOfflineGame());
 
@@ -50,6 +33,14 @@ document.addEventListener('DOMContentLoaded', () => {
     handleOfflineMove(Number(cell.dataset.col));
   });
 
+  mountCursor({
+    boardEl,
+    rows: ROWS,
+    cols: COLS,
+    mode: 'column',
+    start: [0, 3],
+    onSelect: (row, col) => handleOfflineMove(col)
+  });
+
   window.addEventListener('resize', resizeConfetti);
-  addTouchHover('.secondary-button');
 });

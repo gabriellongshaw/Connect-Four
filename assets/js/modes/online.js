@@ -3,8 +3,8 @@ import {
   deleteDoc, onSnapshot, query, where
 } from 'https://www.gstatic.com/firebasejs/10.5.2/firebase-firestore.js';
 
-import { db, auth, waitForAuth } from '../core/firebase.js';
-import { generateCode, snapshotScores, finishLeaderboard } from '../core/utils.js';
+import { db, auth, waitForAuth } from '../core/rooms.js';
+import { generateCode, snapshotScores, finishLeaderboard } from '../core/boardutils.js';
 import {
   ROWS, COLS, createEmptyBoard, flattenBoard, unflattenBoard,
   getAvailableRow, checkWin, isBoardFull, getWinningCells,
@@ -30,6 +30,14 @@ let isRestarting = false;
 let boardEl, infoEl, subInfoEl, restartBtn, statusEl, leaderboardEl;
 
 export const leaderboard = { p1: 0, p2: 0, draws: 0 };
+let hooks = {};
+
+export function setHooks(next) {
+  hooks = next;
+}
+
+const countPlies = () => boardState.flat().filter(Boolean).length;
+
 
 export function initOnlineRefs(els) {
   boardEl = els.boardEl;
@@ -136,6 +144,7 @@ export function startOnlineGame() {
   isSelfLeaving = false;
   isRestarting = false;
   pendingMoveFlat = null;
+  if (hooks.onStart) hooks.onStart();
 
   clearWinningPulse(boardEl);
   stopConfetti();
@@ -152,7 +161,7 @@ export function startOnlineGame() {
     boardEl.style.opacity = '1';
   }
 
-  setInfo(playerNumber === 1 ? 'Your turn! (Red)' : 'Waiting for opponent… (Yellow)');
+  setInfo(playerNumber === 1 ? 'Your turn!' : 'Waiting for opponent…');
   setSubInfo('');
   renderLeaderboard();
 
@@ -359,6 +368,7 @@ async function handleRemoteRestart(data) {
       isRestarting = false;
       pendingMoveFlat = null;
       roundScored = false;
+      if (hooks.onStart) hooks.onStart();
       initBoardElement(boardEl, false);
       boardEl.style.opacity = '1';
       setInfo('Your turn!');
@@ -394,6 +404,7 @@ async function handleRemoteRestart(data) {
   isAnimating = false;
   pendingMoveFlat = null;
   roundScored = false;
+  if (hooks.onStart) hooks.onStart();
   initBoardElement(boardEl, false);
   boardEl.style.opacity = '1';
   setRestartVisible(false);
@@ -468,6 +479,7 @@ function recordResult(winner) {
   else if (winner === 2) leaderboard.p2++;
   else leaderboard.draws++;
   renderLeaderboard();
+  if (hooks.onEnd) hooks.onEnd({ mode: 'online', result: winner === 0 ? 'draw' : winner === playerNumber ? 'win' : 'loss', plies: countPlies() });
 }
 
 function renderLeaderboard() {

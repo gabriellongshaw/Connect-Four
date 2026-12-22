@@ -11,7 +11,7 @@ const firebaseConfig = {
   appId: "1:661961025897:web:d983ac6833d8d6c015b5f8"
 };
 
-const app = initializeApp(firebaseConfig);
+const app = initializeApp(firebaseConfig, 'rooms');
 export const db = getFirestore(app);
 export const auth = getAuth(app);
 
