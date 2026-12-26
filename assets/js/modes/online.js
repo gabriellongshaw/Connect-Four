@@ -95,7 +95,7 @@ export async function joinGame(code, onGameStart, onError) {
     const data = docSnap.data();
 
     if (data.player1 === auth.currentUser.uid) {
-      onError?.('You created this game — share the code with a friend!');
+      onError?.('You created this game. Share the code with a friend!');
       return;
     }
     if (data.player2 && data.player2 !== auth.currentUser.uid) {
