@@ -519,12 +519,8 @@ function setInfo(text) {
 }
 
 function setSubInfo(text) {
-  subInfoEl.textContent = text;
-  if (text) {
-    subInfoEl.classList.add('has-text');
-  } else {
-    subInfoEl.classList.remove('has-text');
-  }
+  if (text) subInfoEl.textContent = text;
+  subInfoEl.classList.toggle('has-text', !!text);
 }
 
 function setStatus(text, isError = false) {
@@ -538,7 +534,7 @@ function setStatus(text, isError = false) {
 }
 
 function setRestartVisible(visible) {
-  restartBtn.style.display = visible ? 'inline-flex' : 'none';
+  restartBtn.classList.toggle('is-hidden', !visible);
 }
 
 export function saveGameSession() {
