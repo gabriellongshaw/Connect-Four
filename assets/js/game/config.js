@@ -9,7 +9,7 @@ export const GAME = {
   manifestDescription: 'The classic drop game. Play friends or a bot, earn coins, shop for pieces and boards, and climb the leaderboard.',
   keywords: 'Connect Four, four in a row, board game, web game, browser game, Gabriel Longshaw',
   tagline: 'Drop four in a row.',
-  siteUrl: 'https://www.gabriellongshaw.co.uk/projects/connectfour/',
+  siteUrl: 'https://www.gabriellongshaw.co.uk/projects/connect-four/',
   preview: { width: 1200, height: 630, alt: 'Connect Four: a board with red and yellow discs and a Play button' },
   orientation: null,
 
@@ -31,7 +31,7 @@ export const GAME = {
     play: { script: 'https://cdnjs.cloudflare.com https://cdn.jsdelivr.net' }
   },
 
-  release: { repo: 'gabriellongshaw/connectfour', tagPrefix: 'v' },
+  release: { repo: 'gabriellongshaw/connect-four', tagPrefix: 'v' },
 
   copy: {
     players: 'players',
